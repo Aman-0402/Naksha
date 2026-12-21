@@ -1,0 +1,145 @@
+import { useState, type CSSProperties } from "react";
+import { Check, MessageCircle } from "lucide-react";
+import { estimate, rupees, whatsappUrl } from "./logic.js";
+import { href } from "./nav";
+import { firstLook, photo, RoomStage } from "./RoomStage";
+import { RoomTabs, Samples } from "./Samples";
+import { LEVELS, PLACE, ROOMS, type Design, type RoomId } from "./site";
+
+function Hero() {
+  // Each room starts from its first ready look, so the picture and the choices agree.
+  const [design, setDesign] = useState<Design>(() => firstLook("living"));
+  const link = href(`design/?${new URLSearchParams(design)}`);
+  return (
+    <section className="hero">
+      <div className="wrap hero-grid">
+        <div className="hero-copy">
+          <h1>See your room before you build it</h1>
+          <p>Pick a wall colour, a floor and a finish. The room changes in front of you.</p>
+          <div className="actions">
+            <a className="btn brass" href={link}>Price this room</a>
+            <a className="btn ghost" href={whatsappUrl(PLACE.phone, `Hello ${PLACE.name}, I want to talk about my home interiors.`)} target="_blank" rel="noreferrer"><MessageCircle size={18} aria-hidden />Ask on WhatsApp</a>
+          </div>
+        </div>
+        <div className="hero-room">
+          <RoomTabs room={design.room} pick={(room) => setDesign(firstLook(room))} />
+          <RoomStage design={design} sway />
+          <Samples design={design} change={setDesign} />
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/** Drag across to compare the bare shell with the finished room. */
+function BeforeAfter() {
+  const [at, setAt] = useState(55);
+  const [room, setRoom] = useState<RoomId>("living");
+  return (
+    <section className="wrap section">
+      <div className="head">
+        <div>
+          <h2>Bare walls to a finished room</h2>
+          <p>Drag the line. Both pictures are the same room from the same spot.</p>
+        </div>
+        <RoomTabs room={room} pick={setRoom} />
+      </div>
+      <div className="compare" style={{ "--at": `${at}%` } as CSSProperties}>
+        <img src={photo(`${room}-1`)} alt="The finished room, 3D picture" width={1200} height={900} loading="lazy" />
+        <img className="before" src={photo(`${room}-bare`)} alt="The same room as a bare shell, 3D picture" width={1200} height={900} loading="lazy" />
+        <span className="compare-tag left" aria-hidden>Before</span>
+        <span className="compare-tag right" aria-hidden>After</span>
+        <input type="range" min={0} max={100} value={at} onChange={(e) => setAt(Number(e.target.value))} aria-label="How much of the bare room to show" />
+      </div>
+    </section>
+  );
+}
+
+function Rooms() {
+  return (
+    <section className="wrap section">
+      <h2>Rooms we do up</h2>
+      <ul className="rooms">
+        {ROOMS.map((r) => (
+          <li key={r.id}>
+            <img src={photo(`${r.id}-2`)} alt={`${r.name} design, 3D picture`} width={1200} height={900} loading="lazy" />
+            <h3>{r.name}</h3>
+            <p>{r.about}</p>
+            <p className="from">About {rupees(estimate({ area: r.area, rate: LEVELS[0].rate, factor: r.factor, extras: [] }).total)} for {r.area} sq ft</p>
+            <a className="btn" href={href(`design/?room=${r.id}`)}>Design this room</a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function Rates() {
+  return (
+    <section className="rates">
+      <div className="wrap section">
+        <h2>Three ways to finish, priced per square foot</h2>
+        <p>Sample rates for furniture and fitting. The final price is fixed in writing after we measure.</p>
+        <ul className="levels">
+          {LEVELS.map((l) => (
+            <li key={l.id}>
+              <h3>{l.name}</h3>
+              <p className="rate"><b>{rupees(l.rate)}</b> a sq ft</p>
+              <ul>
+                {l.gets.map((g) => <li key={g}><Check size={16} aria-hidden />{g}</li>)}
+              </ul>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+const STEPS = [
+  ["We measure", "A visit to your home to measure and listen. Bring photos of rooms you like."],
+  ["We draw", "Plans, 3D views and real material samples. Change anything before work starts."],
+  ["We make", "Furniture is cut and finished in the workshop, so your home stays cleaner."],
+  ["We fit", "Fitting, cleaning and a walk through together. Then the room is yours."],
+];
+
+export function Steps() {
+  return (
+    <section className="wrap section">
+      <h2>From first visit to fitted room</h2>
+      <ol className="steps">
+        {STEPS.map(([title, text]) => (
+          <li key={title}>
+            <h3>{title}</h3>
+            <p>{text}</p>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+
+export function Band() {
+  return (
+    <section className="band">
+      <div className="wrap">
+        <h2>Start with one room</h2>
+        <p>Design it here, send it to us, and we will come to measure.</p>
+        <a className="btn brass" href={href("design/")}>Design your room</a>
+      </div>
+    </section>
+  );
+}
+
+export function Home() {
+  return (
+    <>
+      <Hero />
+      <BeforeAfter />
+      <Rooms />
+      <Rates />
+      <Steps />
+      <Band />
+    </>
+  );
+}

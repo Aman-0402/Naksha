@@ -1,0 +1,13 @@
+import "@fontsource-variable/bricolage-grotesque";
+import "@fontsource-variable/instrument-sans";
+import { createRoot } from "react-dom/client";
+import App from "./App";
+import Intro from "./Intro";
+import "./index.css";
+
+createRoot(document.getElementById("root")!).render(
+  <>
+    <App />
+    <Intro />
+  </>,
+);

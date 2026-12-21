@@ -1,0 +1,74 @@
+import { useEffect, useRef, useState } from "react";
+import { Rotate3d } from "lucide-react";
+import { FINISHES, FLOORS, LOOKS, ROOMS, WALLS, type Design, type RoomId } from "./site";
+
+export const photo = (name: string) => `${import.meta.env.BASE_URL}photos/${name}.webp`;
+
+/** The ready-made picture nearest to a design: the exact look, or the room's first one. */
+export function still(design: Design) {
+  const looks = LOOKS.filter((l) => l.room === design.room);
+  const at = looks.findIndex((l) => l.wall === design.wall && l.floor === design.floor && l.finish === design.finish);
+  return photo(`${design.room}-${Math.max(at, 0) + 1}`);
+}
+
+export const firstLook = (room: RoomId): Design => {
+  const { name: _, ...design } = LOOKS.find((l) => l.room === room)!;
+  return design;
+};
+
+export const roomName = (id: RoomId) => ROOMS.find((r) => r.id === id)!.name;
+
+export const describe = (d: Design) =>
+  `${roomName(d.room)} with ${WALLS.find((w) => w.id === d.wall)!.name.toLowerCase()} walls, ${FLOORS.find((f) => f.id === d.floor)!.name.toLowerCase()} floor, ${FINISHES.find((f) => f.id === d.finish)!.name.toLowerCase()} furniture`;
+
+type View = { show: (d: Design) => void; dispose: () => void };
+
+const can3D = () => typeof WebGL2RenderingContext !== "undefined";
+
+/**
+ * The room. Wide screens draw it in 3D. Phones show a picture and load 3D only when
+ * the visitor changes something or asks to turn it.
+ */
+export function RoomStage({ design, sway = false }: { design: Design; sway?: boolean }) {
+  const [live, setLive] = useState(() => can3D() && matchMedia("(min-width: 760px)").matches);
+  const [ready, setReady] = useState(false);
+  const host = useRef<HTMLDivElement>(null);
+  const view = useRef<View | null>(null);
+  const latest = useRef(design);
+  latest.current = design;
+  const first = useRef(design);
+
+  useEffect(() => {
+    const changed = (Object.keys(design) as (keyof Design)[]).some((k) => design[k] !== first.current[k]);
+    if (changed && can3D()) setLive(true);
+    view.current?.show(design);
+  }, [design.room, design.wall, design.floor, design.finish]);
+
+  useEffect(() => {
+    if (!live) return;
+    let gone = false;
+    import("./room/view")
+      .then(({ startView }) => {
+        if (gone || !host.current) return;
+        view.current = startView(host.current, latest.current, { sway, onReady: () => setReady(true) });
+      })
+      .catch(() => setLive(false));
+    return () => {
+      gone = true;
+      view.current?.dispose();
+      view.current = null;
+      setReady(false);
+    };
+  }, [live, sway]);
+
+  return (
+    <div className="room-stage" data-ready={ready || undefined}>
+      <img src={still(design)} alt={ready ? "" : `3D picture: ${describe(design)}`} width={1200} height={900} fetchPriority="high" />
+      <div ref={host} className="room-canvas" role={ready ? "img" : undefined} aria-label={ready ? `${describe(design)}. Drag to turn.` : undefined} />
+      {!live && can3D() && (
+        <button type="button" className="room-open" onClick={() => setLive(true)}><Rotate3d size={16} aria-hidden />Turn it in 3D</button>
+      )}
+      {ready && <p className="room-hint" aria-hidden><Rotate3d size={14} />Drag to turn</p>}
+    </div>
+  );
+}
