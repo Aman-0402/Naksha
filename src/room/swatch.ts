@@ -1,4 +1,4 @@
-// Floor and tile surfaces drawn on a canvas. The same drawing makes the sample chips and the 3D floor.
+// Floor and tile surfaces drawn on a canvas. The same drawing makes the sample chip pictures and the 3D floor.
 import type { FloorId } from "../site";
 
 export type Surface = FloorId | "concrete" | "tile";

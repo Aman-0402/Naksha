@@ -1,7 +1,8 @@
 // Dev only, not part of the build. Renders every picture the site uses: run `npm run dev`, then in the browser console
 // `(await import("/src/room/stills.ts")).shoot()` returns [file name, webp data URL] pairs for public/photos/.
-import { LOOKS, type Design } from "../site";
+import { FLOORS, LOOKS, type Design } from "../site";
 import { buildRoom, disposeRoom } from "./build";
+import { surface } from "./swatch";
 import { makeStudio } from "./view";
 
 export async function shoot() {
@@ -26,6 +27,8 @@ export async function shoot() {
     draw(`${look.room}-${(count[look.room] = (count[look.room] ?? 0) + 1)}`, design);
   }
   for (const room of ["living", "bedroom", "kitchen"] as const) draw(`${room}-bare`, { ...LOOKS[0], room }, 0.66, true);
+  // The floor sample chips.
+  for (const f of FLOORS) out.push([`tile-${f.id}`, surface(f.id, 160).toDataURL("image/webp", 0.85)]);
   studio.dispose();
   host.remove();
   return out;

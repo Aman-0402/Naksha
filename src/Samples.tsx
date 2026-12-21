@@ -1,6 +1,5 @@
 // The sample tray: paint dabs, floor tiles and laminate pairs, as a designer would lay them on your table.
-import { useMemo } from "react";
-import { surface } from "./room/swatch";
+import { photo } from "./RoomStage";
 import { FINISHES, FLOORS, ROOMS, WALLS, type Design, type RoomId } from "./site";
 
 export function RoomTabs({ room, pick }: { room: RoomId; pick: (id: RoomId) => void }) {
@@ -16,7 +15,6 @@ export function RoomTabs({ room, pick }: { room: RoomId; pick: (id: RoomId) => v
 const nameOf = (list: readonly { id: string; name: string }[], id: string) => list.find((x) => x.id === id)!.name;
 
 export function Samples({ design, change }: { design: Design; change: (d: Design) => void }) {
-  const tiles = useMemo(() => Object.fromEntries(FLOORS.map((f) => [f.id, surface(f.id, 160).toDataURL()])), []);
   return (
     <div className="tray">
       <fieldset>
@@ -31,7 +29,7 @@ export function Samples({ design, change }: { design: Design; change: (d: Design
         <legend>Floor <span>{nameOf(FLOORS, design.floor)}</span></legend>
         <div>
           {FLOORS.map((f) => (
-            <button key={f.id} type="button" className="chip" aria-label={`${f.name} floor`} aria-pressed={design.floor === f.id} style={{ backgroundImage: `url(${tiles[f.id]})` }} onClick={() => change({ ...design, floor: f.id })} />
+            <button key={f.id} type="button" className="chip" aria-label={`${f.name} floor`} aria-pressed={design.floor === f.id} style={{ backgroundImage: `url(${photo(`tile-${f.id}`)})` }} onClick={() => change({ ...design, floor: f.id })} />
           ))}
         </div>
       </fieldset>

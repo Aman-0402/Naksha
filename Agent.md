@@ -27,7 +27,7 @@ Sample website for an interior design studio, "Naksha", Bokaro Steel City. An in
 | `src/logic.js` | Estimate, weeks, WhatsApp messages, address parsing (tests in `test/`) |
 | `src/room/build.ts` | The three rooms and the bare shell, from simple shapes |
 | `src/room/view.ts` | Renderer, camera, drag to turn; draws only while something moves |
-| `src/room/swatch.ts` | Floor textures, shared by the sample chips and the 3D floor |
+| `src/room/swatch.ts` | Floor textures for the 3D floor; `stills.ts` saves them as the sample chip pictures |
 | `src/room/stills.ts` | Dev only: re-renders `public/photos/` |
 | `src/RoomStage.tsx` | Picture or live 3D |
 | `src/Home.tsx`, `Designer.tsx`, `Pages.tsx` | Home; designer; gallery, about, contact |
