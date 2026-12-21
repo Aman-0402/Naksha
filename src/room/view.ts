@@ -70,6 +70,9 @@ export function startView(host: HTMLElement, design: Design, { sway = false, onR
   let room = buildRoom(design);
   let shown = design;
   studio.scene.add(room.group);
+  // Turning the camera leaves the shadows as they are, so they are redrawn only when something in the room moves.
+  studio.renderer.shadowMap.autoUpdate = false;
+  let restless = true;
 
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   let turn = still ? REST : REST + 0.35;
@@ -99,6 +102,9 @@ export function startView(host: HTMLElement, design: Design, { sway = false, onR
       p.visible = k > 0;
       if (k < 1) moving = true;
     });
+    // One more shadow pass after the last piece lands.
+    if (moving || restless) studio.renderer.shadowMap.needsUpdate = true;
+    restless = moving;
     studio.frame(turn);
     studio.renderer.render(studio.scene, studio.camera);
     if (moving || swaying || Math.abs(want - turn) > 0.001) wake();
@@ -152,6 +158,7 @@ export function startView(host: HTMLElement, design: Design, { sway = false, onR
       room = buildRoom(next);
       shown = next;
       studio.scene.add(room.group);
+      restless = true;
       // A new room drops in; a new material changes in place.
       born = fresh && !still ? performance.now() : -1e9;
       wake();
