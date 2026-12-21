@@ -63,7 +63,8 @@ fieldset { border: 0; min-width: 0; }
 .hero-room { display: grid; gap: 0.75rem; min-width: 0; }
 @media (min-width: 1024px) {
   .hero-grid { grid-template-columns: minmax(0, 4fr) minmax(0, 6fr); align-items: center; gap: 3rem; }
-  .hero .room-stage { justify-self: center; width: min(100%, 76svh); }
+  .hero-grid { padding-block: 1.25rem 2rem; }
+  .hero .room-stage { justify-self: center; width: min(100%, 64svh); }
 }
 
 .tabs { display: flex; flex-wrap: wrap; gap: 0.4rem; }
