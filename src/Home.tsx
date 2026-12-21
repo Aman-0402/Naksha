@@ -25,6 +25,7 @@ function Hero() {
           <RoomTabs room={design.room} pick={(room) => setDesign(firstLook(room))} />
           <RoomStage design={design} sway />
           <Samples design={design} change={setDesign} />
+          <a className="hero-more" href={link}>Price this room</a>
         </div>
       </div>
     </section>

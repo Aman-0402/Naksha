@@ -12,7 +12,7 @@ Sample website for an interior design studio, "Naksha", Bokaro Steel City. An in
 - Add an entry to "Progress" below with every change.
 - Keep `noindex`. No real business's name, prices or photos, no invented reviews. No online payment.
 - This repository is public: no lead data, no secrets.
-- Respect `prefers-reduced-motion`. No sideways scroll from 320px to 2560px. Content width at most 1550px.
+- Respect `prefers-reduced-motion`. No sideways scroll from 320px to 2560px. Content width 1450px (`.wrap`). Phones matter most: check every change at 390px.
 - Phones show a picture first and load 3D only after the visitor changes something or asks for it.
 
 ## Commands
@@ -30,6 +30,7 @@ Sample website for an interior design studio, "Naksha", Bokaro Steel City. An in
 | `src/room/swatch.ts` | Floor textures for the 3D floor; `stills.ts` saves them as the sample chip pictures |
 | `src/room/stills.ts` | Dev only: re-renders `public/photos/` |
 | `src/RoomStage.tsx` | Picture or live 3D |
+| `src/Header.tsx` | Top bar; below 900px the pages sit in a panel behind one button |
 | `src/Home.tsx`, `Designer.tsx`, `Pages.tsx` | Home; designer; gallery, about, contact |
 | `src/Intro.tsx` | The floor plan that draws itself, once per visit |
 
@@ -37,4 +38,5 @@ Each page is its own HTML file (`data-page` picks what to show). After changing 
 
 ## Progress
 
+- 2026-12-21: phone layout: menu button with a full page panel; on the designer the room stays in view and the price and send button sit at the foot; content width 1450px.
 - 2026-12-21: first version: home, designer, gallery, about, contact; 3D living room, bedroom and kitchen.

@@ -28,8 +28,8 @@ button { cursor: pointer; }
 .hero :focus-visible, .band :focus-visible, footer :focus-visible, .intro-screen :focus-visible { outline-color: var(--brass); }
 fieldset { border: 0; min-width: 0; }
 
-.wrap { width: min(100% - 2rem, 1550px); margin-inline: auto; }
-@media (min-width: 900px) { .wrap { width: min(100% - 5rem, 1550px); } }
+.wrap { width: min(100% - 2rem, 1450px); margin-inline: auto; }
+@media (min-width: 900px) { .wrap { width: min(100% - 5rem, 1450px); } }
 .section { padding-block: clamp(3rem, 7vw, 6rem); }
 .lead { margin-top: 0.75rem; max-width: 34rem; font-size: 1.15rem; color: var(--muted); }
 .head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1rem; }
@@ -50,10 +50,7 @@ fieldset { border: 0; min-width: 0; }
 .top nav a { padding-block: 0.4rem; border-bottom: 2px solid transparent; text-decoration: none; }
 .top nav a:hover { border-color: var(--line); }
 .top nav a[aria-current="page"] { border-color: var(--ink); }
-@media (max-width: 759px) {
-  .top nav { order: 3; width: 100%; gap: 1.25rem; overflow-x: auto; font-size: 0.95rem; }
-  .top-cta { display: none; }
-}
+.pages small, .pages svg, .pages-foot, .burger, .hero-more, .orderbar { display: none; }
 
 /* Hero: drawing-blue paper with a faint plan grid. */
 .hero { background-color: var(--ink); background-image: linear-gradient(rgb(255 255 255 / 0.05) 1px, transparent 1px), linear-gradient(90deg, rgb(255 255 255 / 0.05) 1px, transparent 1px); background-size: 2.5rem 2.5rem; color: white; }
@@ -215,5 +212,59 @@ footer a { display: inline-block; padding-block: 0.25rem; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
-/* Phones already have WhatsApp in the bottom bar, so the room can sit higher. */
-@media (max-width: 759px) { .hero .btn.ghost { display: none; } }
+
+/* Phones and small tablets: one bar, and the pages behind a button. */
+@media (max-width: 899px) {
+  html.nav-open { overflow: hidden; }
+  html { scroll-padding-top: 5rem; }
+  .top .wrap { min-height: 64px; flex-wrap: nowrap; padding-block: 0; }
+  .top-cta { display: none; }
+  .top .burger { display: grid; place-items: center; width: 46px; height: 46px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--paper); color: var(--ink); padding: 0; }
+  .top[data-open] .burger { background: var(--brass); border-color: var(--brass); color: #1d1400; }
+  .top nav.pages {
+    position: absolute; left: 0; right: 0; top: 100%; height: calc(100svh - 64px); overflow-y: auto; overscroll-behavior: contain;
+    display: none; grid-template-columns: 1fr 1fr; align-content: start; gap: 0.75rem; padding: 0.75rem 1rem 2rem; color: white;
+    background-color: var(--ink); background-image: linear-gradient(rgb(255 255 255 / 0.05) 1px, transparent 1px), linear-gradient(90deg, rgb(255 255 255 / 0.05) 1px, transparent 1px); background-size: 2.5rem 2.5rem;
+  }
+  .top[data-open] nav.pages { display: grid; }
+  .top nav.pages > a {
+    display: grid; justify-items: start; align-content: start; gap: 0.25rem; padding: 1rem; border: 1.5px solid rgb(255 255 255 / 0.18); border-radius: 14px;
+    background: rgb(255 255 255 / 0.05); animation: rise 0.3s ease both;
+  }
+  .top nav.pages > a:nth-of-type(5) { grid-column: 1 / -1; }
+  .top nav.pages > a[aria-current="page"] { background: var(--brass); border-color: var(--brass); color: #1d1400; }
+  .pages > a svg { display: block; margin-bottom: 0.4rem; color: var(--brass); }
+  .pages > a[aria-current="page"] svg { color: #1d1400; }
+  .pages > a span { font-family: var(--head); font-size: 1.35rem; font-weight: 800; line-height: 1.2; }
+  .pages small { display: block; font-size: 0.82rem; font-weight: 500; line-height: 1.35; }
+  .pages-foot { display: grid; grid-column: 1 / -1; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-top: 0.5rem; }
+  .pages-foot p { grid-column: 1 / -1; margin: 0; text-align: center; font-size: 0.95rem; }
+  .pages-foot svg { display: inline; }
+  .pages :focus-visible { outline-color: var(--brass); }
+}
+
+@media (max-width: 759px) {
+  /* Home: the room is on the first screen. The bar at the foot does the ordering. */
+  .hero-grid { gap: 0.75rem; padding-block: 1rem 1.5rem; }
+  .hero-copy h1 { font-size: clamp(1.85rem, 8.4vw, 2.6rem); }
+  .hero-copy p { font-size: 1rem; margin-top: 0.4rem; }
+  .hero .actions { display: none; }
+  .hero .tabs button { min-height: 2.5rem; padding-inline: 0.9rem; }
+  .hero-more { display: block; text-align: center; padding-block: 0.5rem; font-weight: 700; color: white; }
+
+  /* Designer: the room stays in view while choosing, so the header scrolls away here. */
+  html[data-page="main"] .top { position: relative; }
+  html[data-page="main"] { scroll-padding-top: 19rem; scroll-padding-bottom: 6rem; }
+  html[data-page="main"] .section { padding-top: 1.5rem; }
+  .designer-grid { display: block; }
+  .designer-view { display: contents; }
+  .designer-view > .tabs { margin-bottom: 0.75rem; }
+  .designer-view .room-stage { position: sticky; top: 0; z-index: 10; margin-inline: -1rem; width: auto; border-radius: 0 0 1.25rem 1.25rem; box-shadow: 0 10px 24px rgb(10 25 45 / 0.25); }
+  .designer-view > .tray { margin-block: 0.75rem 1.75rem; }
+  html[data-page="main"] footer { padding-bottom: 6.5rem; }
+  .orderbar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; position: fixed; inset: auto 0 0 0; z-index: 30; padding: 0.6rem 1rem calc(0.6rem + env(safe-area-inset-bottom)); background: var(--paper); border-top: 1px solid var(--line); box-shadow: 0 -8px 24px rgb(10 25 45 / 0.14); }
+  .orderbar p { display: grid; margin: 0; min-width: 0; line-height: 1.25; }
+  .orderbar strong { font-family: var(--head); font-size: 1.4rem; font-weight: 800; }
+  .orderbar span { font-size: 0.82rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .orderbar .btn { flex: none; }
+}

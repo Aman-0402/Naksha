@@ -107,6 +107,11 @@ export function Designer() {
           </div>
         </div>
       </div>
+      {/* Phones: the price and the send button stay at the foot of the screen. */}
+      <aside className="orderbar" aria-label="Price and send">
+        <p><strong>{rupees(total)}</strong><span>{room.name}, about {weeks} weeks</span></p>
+        <a className="btn brass" href={send} target="_blank" rel="noreferrer"><Send size={18} aria-hidden />Send</a>
+      </aside>
     </div>
   );
 }
