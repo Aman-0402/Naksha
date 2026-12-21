@@ -78,3 +78,45 @@ export function openState(now, opens, closes) {
   const sunday = ist.getUTCDay() === 0;
   return { open: !sunday && hour >= opens && hour < closes, sunday };
 }
+
+const WOOD_FLOORS = ["oak", "walnut"];
+const DARK_WALLS = ["indigo", "brick"];
+
+/**
+ * The ready look that fits the answers best: mood counts most, then the floor. A room with
+ * little daylight is only shown light walls.
+ * @template {{room: string, mood: string, floor: string, wall: string}} T
+ * @param {ReadonlyArray<T>} looks
+ * @param {{room: string, mood: string, floor: string, daylight: string}} answers
+ * @returns {T}
+ */
+export function matchLook(looks, { room, mood, floor, daylight }) {
+  const score = (look) => (look.mood === mood ? 4 : 0) + (WOOD_FLOORS.includes(look.floor) === (floor === "wood") ? 2 : 0);
+  const fits = looks.filter((l) => l.room === room);
+  const light = fits.filter((l) => !DARK_WALLS.includes(l.wall));
+  return (daylight === "little" && light.length ? light : fits).reduce((best, l) => (score(l) > score(best) ? l : best));
+}
+
+/**
+ * Cost of fitting several rooms at one rate.
+ * @param {ReadonlyArray<{name: string, area: number, factor: number}>} rooms
+ * @param {number} rate
+ */
+export function homeEstimate(rooms, rate) {
+  const lines = rooms.map((r) => ({ name: r.name, area: r.area, cost: thousands(r.area * rate * r.factor) }));
+  return { lines, total: lines.reduce((t, l) => t + l.cost, 0), area: rooms.reduce((t, r) => t + r.area, 0) };
+}
+
+export const homeMessage = ({ place, size, level, lines, total, weeks }) =>
+  [
+    `Hello ${place}, I want to do up my ${size}.`,
+    `Level: ${level}`,
+    ...lines.map((l) => `${l.name}, ${l.area} sq ft: ${rupees(l.cost)}`),
+    `Rough total: ${rupees(total)}, about ${weeks} weeks`,
+  ].join("\n");
+
+export const savedMessage = ({ place, items }) =>
+  [
+    `Hello ${place}, I saved ${items.length} designs on your website. Help me choose.`,
+    ...items.map((d, i) => `${i + 1}. ${d.room}, ${d.area} sq ft, ${d.level}: ${d.wall} wall, ${d.floor} floor, ${d.finish} furniture. About ${rupees(d.total)}. ${d.link}`),
+  ].join("\n");

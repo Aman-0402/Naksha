@@ -1,7 +1,7 @@
 // The live room: renderer, light and camera. It draws only while something is moving.
 import {
-  ACESFilmicToneMapping, DirectionalLight, HemisphereLight, Mesh, PCFShadowMap, PerspectiveCamera, PMREMGenerator, Scene,
-  ShadowMaterial, PlaneGeometry, SRGBColorSpace, WebGLRenderer,
+  ACESFilmicToneMapping, Color, DirectionalLight, Group, HemisphereLight, Mesh, MeshStandardMaterial, PCFShadowMap, PerspectiveCamera,
+  PMREMGenerator, PointLight, Scene, ShadowMaterial, PlaneGeometry, SRGBColorSpace, WebGLRenderer,
 } from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import type { Design } from "../site";
@@ -22,7 +22,11 @@ export function makeStudio(host: HTMLElement, preserve = false) {
   const pmrem = new PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
   scene.environmentIntensity = 0.35;
-  scene.add(new HemisphereLight("#fdf6ea", "#8a7f72", 0.9));
+  const fill = new HemisphereLight("#fdf6ea", "#8a7f72", 0.9);
+  // Off by day. It is added from the start so that switching it on builds no new shaders.
+  const ceiling = new PointLight("#ffc879", 0, 9, 1.6);
+  ceiling.position.set(0.2, 2.8, 0.2);
+  scene.add(fill, ceiling);
   const sun = new DirectionalLight("#fff0da", 1.9);
   sun.position.set(4, 8, 5);
   sun.castShadow = true;
@@ -37,10 +41,21 @@ export function makeStudio(host: HTMLElement, preserve = false) {
   scene.add(sun, ground);
 
   const camera = new PerspectiveCamera(29, 1, 0.1, 80);
+  const noon = { sun: new Color("#fff0da"), sky: new Color("#fdf6ea") };
+  const night = { sun: new Color("#8ea6e0"), sky: new Color("#8fa4d4") };
   return {
     renderer,
     scene,
     camera,
+    /** 0 is day, 1 is evening: the sun goes down and the ceiling light comes on. */
+    light(k: number) {
+      sun.intensity = 1.9 - 1.6 * k;
+      sun.color.lerpColors(noon.sun, night.sun, k);
+      fill.intensity = 0.9 - 0.55 * k;
+      fill.color.lerpColors(noon.sky, night.sky, k);
+      scene.environmentIntensity = 0.35 - 0.22 * k;
+      ceiling.intensity = 5 * k;
+    },
     size() {
       const { width, height } = host.getBoundingClientRect();
       renderer.setSize(width, height, false);
@@ -65,8 +80,25 @@ export function makeStudio(host: HTMLElement, preserve = false) {
 
 const REST = 0.66;
 
+const DAY_SKY = new Color("#bfe0f2");
+const NIGHT_SKY = new Color("#1d2b55");
+
+/** The windows and lamps of one room at `k` between day and evening. */
+function dress(group: Group, k: number) {
+  group.traverse((o) => {
+    if (o instanceof PointLight) o.intensity = (o.userData.day ??= o.intensity) * (1 + 1.4 * k);
+    if (!(o instanceof Mesh)) return;
+    const m = o.material as MeshStandardMaterial;
+    if (m.name === "sky") {
+      m.color.lerpColors(DAY_SKY, NIGHT_SKY, k);
+      m.emissive.copy(m.color);
+    }
+    if (m.name === "shade") m.emissiveIntensity = 0.55 + 0.9 * k;
+  });
+}
+
 /** `drop` lets the furniture fall into place at first; after the opening film the room is already furnished. */
-export function startView(host: HTMLElement, design: Design, { sway = false, drop = true, onReady = () => {} } = {}) {
+export function startView(host: HTMLElement, design: Design, { sway = false, drop = true, evening = false, onReady = () => {} } = {}) {
   const studio = makeStudio(host);
   let room = buildRoom(design);
   let shown = design;
@@ -85,6 +117,10 @@ export function startView(host: HTMLElement, design: Design, { sway = false, dro
   let gone = false;
   let dragFrom: number | null = null;
   let touched = false;
+  let dusk = evening ? 1 : 0;
+  let duskWant = dusk;
+  studio.light(dusk);
+  dress(room.group, dusk);
 
   const wake = () => {
     if (!raf && ready && visible && !gone) raf = requestAnimationFrame(draw);
@@ -106,9 +142,13 @@ export function startView(host: HTMLElement, design: Design, { sway = false, dro
     // One more shadow pass after the last piece lands.
     if (moving || restless) studio.renderer.shadowMap.needsUpdate = true;
     restless = moving;
+    const dimming = Math.abs(duskWant - dusk) > 0.005;
+    dusk = dimming && !still ? dusk + (duskWant - dusk) * 0.09 : duskWant;
+    studio.light(dusk);
+    dress(room.group, dusk);
     studio.frame(turn);
     studio.renderer.render(studio.scene, studio.camera);
-    if (moving || swaying || Math.abs(want - turn) > 0.001) wake();
+    if (moving || swaying || dimming || Math.abs(want - turn) > 0.001) wake();
   };
 
   const canvas = studio.renderer.domElement;
@@ -152,6 +192,34 @@ export function startView(host: HTMLElement, design: Design, { sway = false, dro
   });
 
   return {
+    light(on: boolean) {
+      duskWant = on ? 1 : 0;
+      wake();
+    },
+    /** A small picture of the room as it stands, for the saved designs. */
+    picture() {
+      room.pieces.forEach((p) => {
+        p.position.y = p.userData.rest ?? p.position.y;
+        p.visible = true;
+      });
+      born = -1e9;
+      dusk = duskWant;
+      studio.light(dusk);
+      dress(room.group, dusk);
+      studio.renderer.shadowMap.needsUpdate = true;
+      studio.frame(turn);
+      studio.renderer.render(studio.scene, studio.camera);
+      const from = studio.renderer.domElement;
+      const to = document.createElement("canvas");
+      to.width = 480;
+      to.height = 360;
+      const g = to.getContext("2d")!;
+      g.fillStyle = "#16324f";
+      g.fillRect(0, 0, 480, 360);
+      const scale = Math.min(480 / from.width, 360 / from.height);
+      g.drawImage(from, (480 - from.width * scale) / 2, (360 - from.height * scale) / 2, from.width * scale, from.height * scale);
+      return to.toDataURL("image/jpeg", 0.82);
+    },
     show(next: Design) {
       if (Object.entries(next).every(([k, v]) => shown[k as keyof Design] === v)) return;
       const fresh = next.room !== shown.room;

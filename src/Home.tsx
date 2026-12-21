@@ -1,9 +1,11 @@
 import { useState, type CSSProperties } from "react";
+import { FlatPrice } from "./FlatPrice";
 import { Check, MessageCircle } from "lucide-react";
 import { estimate, rupees, whatsappUrl } from "./logic.js";
 import { href } from "./nav";
 import { firstLook, photo, RoomStage } from "./RoomStage";
 import { RoomTabs, Samples } from "./Samples";
+import { StyleFinder } from "./StyleFinder";
 import { LEVELS, PLACE, ROOMS, type Design, type RoomId } from "./site";
 
 function Hero() {
@@ -137,8 +139,10 @@ export function Home() {
     <>
       <Hero />
       <BeforeAfter />
+      <StyleFinder />
       <Rooms />
       <Rates />
+      <FlatPrice />
       <Steps />
       <Band />
     </>

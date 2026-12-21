@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { designMessage, estimate, openState, readDesign, rupees, timeline, visitMessage, whatsappUrl } from "../src/logic.js";
+import { designMessage, estimate, homeEstimate, homeMessage, matchLook, openState, readDesign, rupees, savedMessage, timeline, visitMessage, whatsappUrl } from "../src/logic.js";
 
 test("WhatsApp links carry the number and an encoded message", () => {
   assert.equal(whatsappUrl("9000000000", "a b&c"), "https://wa.me/919000000000?text=a%20b%26c");
@@ -38,4 +38,35 @@ test("open hours follow Indian time and Sunday is closed", () => {
   assert.equal(openState(new Date("2026-12-21T05:30:00Z"), 10, 19).open, true);
   assert.equal(openState(new Date("2026-12-21T14:00:00Z"), 10, 19).open, false);
   assert.deepEqual(openState(new Date("2026-12-20T05:30:00Z"), 10, 19), { open: false, sunday: true });
+});
+
+test("the style finder follows the mood and keeps dim rooms light", () => {
+  const looks = [
+    { room: "living", mood: "calm", floor: "oak", wall: "sage", id: 1 },
+    { room: "living", mood: "bold", floor: "marble", wall: "indigo", id: 2 },
+    { room: "living", mood: "bright", floor: "marble", wall: "chalk", id: 3 },
+    { room: "kitchen", mood: "bold", floor: "oak", wall: "indigo", id: 4 },
+  ];
+  const answer = { room: "living", mood: "bold", floor: "stone", daylight: "plenty" };
+  assert.equal(matchLook(looks, answer).id, 2);
+  assert.equal(matchLook(looks, { ...answer, mood: "calm", floor: "wood" }).id, 1);
+  assert.equal(matchLook(looks, { ...answer, mood: "none", daylight: "little" }).id, 3);
+  // Bold is indigo here, so a dim room gets a light wall instead.
+  assert.equal(matchLook(looks, { ...answer, daylight: "little" }).id, 3);
+  assert.equal(matchLook(looks, { ...answer, room: "kitchen" }).id, 4);
+});
+
+test("a whole home adds up room by room", () => {
+  const { lines, total, area } = homeEstimate([{ name: "Living room", area: 180, factor: 1 }, { name: "Kitchen", area: 90, factor: 1.6 }], 1400);
+  assert.deepEqual(lines.map((l) => l.cost), [252000, 202000]);
+  assert.equal(total, 454000);
+  assert.equal(area, 270);
+  assert.match(homeMessage({ place: "N", size: "2 BHK flat", level: "Comfort", lines, total, weeks: 8 }), /2 BHK flat[\s\S]*Kitchen, 90 sq ft[\s\S]*8 weeks/);
+});
+
+test("saved designs are numbered in one message", () => {
+  const d = { room: "Kitchen", area: 90, level: "Comfort", wall: "sage", floor: "oak", finish: "teal", total: 200000, link: "https://example.test/?a=1" };
+  const text = savedMessage({ place: "N", items: [d, d] });
+  assert.equal(text.split("\n").length, 3);
+  assert.match(text, /^Hello N, I saved 2 designs/);
 });

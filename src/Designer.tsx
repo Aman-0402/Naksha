@@ -1,8 +1,9 @@
-import { useEffect, useState } from "react";
-import { Link2, Send } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Bookmark, Link2, Send } from "lucide-react";
 import { designMessage, estimate, readDesign, rupees, timeline, whatsappUrl } from "./logic.js";
-import { firstLook, RoomStage, roomName } from "./RoomStage";
+import { designOf, firstLook, RoomStage, roomName, still } from "./RoomStage";
 import { RoomTabs, Samples } from "./Samples";
+import { MOST, Saved, useSaved, type Kept } from "./Saved";
 import { EXTRAS, FINISHES, FLOORS, LEVELS, PLACE, ROOMS, WALLS, type Design, type LevelId, type RoomId } from "./site";
 
 const ALLOWED = { room: ROOMS.map((r) => r.id), wall: WALLS.map((w) => w.id), floor: FLOORS.map((f) => f.id), finish: FINISHES.map((f) => f.id) };
@@ -22,6 +23,9 @@ export function Designer() {
   const [extras, setExtras] = useState<string[]>(["ceiling", "paint"]);
   const [name, setName] = useState("");
   const [copied, setCopied] = useState("");
+  const [saved, store] = useSaved();
+  const [kept, setKept] = useState("");
+  const snap = useRef<(() => string) | null>(null);
 
   const area = areas[design.room];
   const chosen = LEVELS.find((l) => l.id === level)!;
@@ -35,8 +39,24 @@ export function Designer() {
     history.replaceState(null, "", `?${query}`);
     setCopied("");
   }, [query]);
+  useEffect(() => setKept(""), [query, level, area]);
 
   const link = `${location.origin}${location.pathname}?${query}`;
+
+  const keep = () => {
+    const same = (k: Kept) => JSON.stringify([designOf(k.design), k.level, k.area, k.extras]) === JSON.stringify([designOf(design), level, area, extras]);
+    if (saved.some(same)) return setKept("Already saved, below.");
+    if (saved.length >= MOST) return setKept(`You have ${MOST} saved. Remove one first.`);
+    store([...saved, { design: designOf(design), level, area, total, extras, picture: snap.current?.() ?? still(design) }]);
+    setKept(saved.length ? "Saved. Compare them below." : "Saved below. Change something and save another to compare.");
+  };
+  const reopen = (k: Kept) => {
+    setDesign(designOf(k.design));
+    setLevel(k.level);
+    setExtras(k.extras);
+    setAreas((a) => ({ ...a, [k.design.room]: k.area }));
+    scrollTo({ top: 0 });
+  };
   const send = whatsappUrl(PLACE.phone, designMessage({
     place: PLACE.name, room: room.name, area, level: chosen.name, wall: nameOf(WALLS, design.wall), floor: nameOf(FLOORS, design.floor),
     finish: nameOf(FINISHES, design.finish), lines, total, weeks, link, name: name.trim(),
@@ -49,8 +69,12 @@ export function Designer() {
       <div className="designer-grid">
         <div className="designer-view">
           <RoomTabs room={design.room} pick={(id) => setDesign({ ...design, room: id })} />
-          <RoomStage design={design} />
+          <RoomStage design={design} snap={snap} />
           <Samples design={design} change={setDesign} />
+          <div className="keep">
+            <button type="button" className="btn" onClick={keep}><Bookmark size={18} aria-hidden />Save to compare</button>
+            <p role="status">{kept}{kept && saved.length > 0 && <> <a href="#saved">See saved</a></>}</p>
+          </div>
         </div>
 
         <div className="designer-side">
@@ -107,6 +131,7 @@ export function Designer() {
           </div>
         </div>
       </div>
+      <Saved saved={saved} open={reopen} remove={(i) => store(saved.filter((_, n) => n !== i))} />
       {/* Phones: the price and the send button stay at the foot of the screen. */}
       <aside className="orderbar" aria-label="Price and send">
         <p><strong>{rupees(total)}</strong><span>{room.name}, about {weeks} weeks</span></p>

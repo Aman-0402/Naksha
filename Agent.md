@@ -23,15 +23,17 @@ Sample website for an interior design studio, "Naksha", Bokaro Steel City. An in
 
 | File | What |
 |---|---|
-| `src/site.ts` | All content: place, rooms, colours, floors, finishes, price levels, extras, ready looks |
-| `src/logic.js` | Estimate, weeks, WhatsApp messages, address parsing (tests in `test/`) |
+| `src/site.ts` | All content: place, rooms, colours, floors, finishes, price levels, extras, flat sizes, ready looks and their mood |
+| `src/logic.js` | Estimate, weeks, whole-flat price, style match, WhatsApp messages, address parsing (tests in `test/`) |
 | `src/room/build.ts` | The three rooms and the bare shell, from simple shapes |
-| `src/room/view.ts` | Renderer, camera, drag to turn; draws only while something moves |
+| `src/room/view.ts` | Renderer, camera, drag to turn, day to evening light, snapshot for saved designs; draws only while something moves |
 | `src/room/swatch.ts` | Floor textures for the 3D floor; `stills.ts` saves them as the sample chip pictures |
 | `src/room/stills.ts` | Dev only: re-renders `public/photos/` |
 | `src/RoomStage.tsx` | Picture or live 3D |
 | `src/Header.tsx` | Top bar; below 900px the pages sit in a panel behind one button |
 | `src/Home.tsx`, `Designer.tsx`, `Pages.tsx` | Home; designer; gallery, about, contact |
+| `src/StyleFinder.tsx`, `FlatPrice.tsx` | On Home: four questions to a ready look; rough price of a 1, 2 or 3 BHK |
+| `src/Saved.tsx` | Up to three saved designs on the designer, kept in `localStorage` |
 | `src/room/film.ts` | Dev only: the opening film (plan drawn, walls rise, rollers paint, furniture drops, lamp on), saved frame by frame into `public/intro.mp4` |
 | `src/Intro.tsx` | Plays the film once per visit; a drawn floor plan if it cannot play; `?intro` replays it. The live 3D waits until it closes |
 
@@ -41,6 +43,7 @@ To remake the film: in the dev server call `const f = await mountFilm(720, 2)` f
 
 ## Progress
 
+- 2026-12-22: added a day and evening light switch on the 3D room, a style finder, a whole-flat price and saved designs to compare.
 - 2026-12-22: new opening: a film of the room being planned, built, painted and furnished in 3D (replaces the line drawing, which now only stands in).
 - 2026-12-21: phone layout: menu button with a full page panel; on the designer the room stays in view and the price and send button sit at the foot; content width 1450px.
 - 2026-12-21: first version: home, designer, gallery, about, contact; 3D living room, bedroom and kitchen.

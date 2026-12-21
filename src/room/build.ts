@@ -57,7 +57,7 @@ function plant(g: Object3D, x: number, z: number, y = 0, s = 1) {
 }
 
 function lampShade(g: Object3D, x: number, y: number, z: number, power = 2.2) {
-  tube(g, 0.14, 0.2, 0.24, mat("#fff0d2", { emissive: "#ffd99a", emissiveIntensity: 0.55 }), x, y, z);
+  tube(g, 0.14, 0.2, 0.24, mat("#fff0d2", { name: "shade", emissive: "#ffd99a", emissiveIntensity: 0.55 }), x, y, z);
   const light = new PointLight("#ffcf8a", power, 3.5, 1.8);
   light.position.set(x, y, z);
   g.add(light);
@@ -66,7 +66,7 @@ function lampShade(g: Object3D, x: number, y: number, z: number, power = 2.2) {
 /** A window on the back wall or the left wall, with a frame, sky and curtains. */
 function window3d(g: Object3D, look: Look, at: number, width: number, side: "back" | "left", curtains = true) {
   const w = piece(g as Group);
-  const sky = mat("#bfe0f2", { emissive: "#bfe0f2", emissiveIntensity: 0.55 });
+  const sky = mat("#bfe0f2", { name: "sky", emissive: "#bfe0f2", emissiveIntensity: 0.55 });
   box(w, width, 1.35, 0.02, sky, 0, 1.75, 0);
   for (const y of [1.06, 2.44]) box(w, width + 0.1, 0.07, 0.08, look.white, 0, y, 0.02);
   for (const x of [-width / 2, 0, width / 2]) box(w, 0.05, 1.38, 0.08, look.white, x, 1.75, 0.02);

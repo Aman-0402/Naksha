@@ -65,18 +65,29 @@ export const EXTRAS: { id: string; name: string; fixed: number; perSqft: number 
   { id: "electric", name: "New electrical points", fixed: 14000, perSqft: 0 },
 ];
 
+/** Sample flat sizes for the whole-home price. `factor` matches the room rates above. */
+const living = (area: number) => ({ name: "Living room", area, factor: 1 });
+const kitchen = (area: number) => ({ name: "Kitchen", area, factor: 1.6 });
+const bedroom = (name: string, area: number) => ({ name, area, factor: 0.95 });
+export const FLATS = [
+  { name: "1 BHK", rooms: [living(150), kitchen(70), bedroom("Bedroom", 130)] },
+  { name: "2 BHK", rooms: [living(180), kitchen(90), bedroom("Main bedroom", 140), bedroom("Second bedroom", 120)] },
+  { name: "3 BHK", rooms: [living(220), kitchen(110), bedroom("Main bedroom", 160), bedroom("Second bedroom", 130), bedroom("Third bedroom", 120)] },
+];
+
 /** The ready looks: each is drawn as a still picture for phones and the gallery. */
-export const LOOKS: (Design & { name: string })[] = [
-  { room: "living", wall: "sage", floor: "oak", finish: "rust", name: "Quiet sage" },
-  { room: "living", wall: "indigo", floor: "terrazzo", finish: "linen", name: "Blue evening" },
-  { room: "living", wall: "chalk", floor: "walnut", finish: "teal", name: "White and teal" },
-  { room: "living", wall: "brick", floor: "marble", finish: "charcoal", name: "Warm brick" },
-  { room: "bedroom", wall: "rose", floor: "oak", finish: "linen", name: "Soft rose" },
-  { room: "bedroom", wall: "indigo", floor: "walnut", finish: "rust", name: "Night indigo" },
-  { room: "bedroom", wall: "sage", floor: "marble", finish: "charcoal", name: "Calm green" },
-  { room: "bedroom", wall: "haldi", floor: "terrazzo", finish: "teal", name: "Morning haldi" },
-  { room: "kitchen", wall: "chalk", floor: "terrazzo", finish: "teal", name: "Teal kitchen" },
-  { room: "kitchen", wall: "haldi", floor: "marble", finish: "charcoal", name: "Sunny charcoal" },
-  { room: "kitchen", wall: "sage", floor: "walnut", finish: "linen", name: "Family linen" },
-  { room: "kitchen", wall: "indigo", floor: "oak", finish: "rust", name: "Spice and indigo" },
+export type Mood = "calm" | "bold" | "bright";
+export const LOOKS: (Design & { name: string; mood: Mood })[] = [
+  { room: "living", wall: "sage", floor: "oak", finish: "rust", name: "Quiet sage", mood: "calm" },
+  { room: "living", wall: "indigo", floor: "terrazzo", finish: "linen", name: "Blue evening", mood: "bold" },
+  { room: "living", wall: "chalk", floor: "walnut", finish: "teal", name: "White and teal", mood: "bright" },
+  { room: "living", wall: "brick", floor: "marble", finish: "charcoal", name: "Warm brick", mood: "bold" },
+  { room: "bedroom", wall: "rose", floor: "oak", finish: "linen", name: "Soft rose", mood: "calm" },
+  { room: "bedroom", wall: "indigo", floor: "walnut", finish: "rust", name: "Night indigo", mood: "bold" },
+  { room: "bedroom", wall: "sage", floor: "marble", finish: "charcoal", name: "Calm green", mood: "calm" },
+  { room: "bedroom", wall: "haldi", floor: "terrazzo", finish: "teal", name: "Morning haldi", mood: "bright" },
+  { room: "kitchen", wall: "chalk", floor: "terrazzo", finish: "teal", name: "Teal kitchen", mood: "bright" },
+  { room: "kitchen", wall: "haldi", floor: "marble", finish: "charcoal", name: "Sunny charcoal", mood: "bright" },
+  { room: "kitchen", wall: "sage", floor: "walnut", finish: "linen", name: "Family linen", mood: "calm" },
+  { room: "kitchen", wall: "indigo", floor: "oak", finish: "rust", name: "Spice and indigo", mood: "bold" },
 ];

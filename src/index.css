@@ -80,6 +80,8 @@ fieldset { border: 0; min-width: 0; }
 .room-open { min-height: 2.75rem; border: 0; padding: 0 1rem; }
 .room-hint { padding: 0.2rem 0.7rem; opacity: 0.85; pointer-events: none; }
 
+.room-light { position: absolute; bottom: 0.5rem; left: 0.5rem; display: inline-flex; min-height: 2.75rem; align-items: center; gap: 0.4rem; border: 0; border-radius: 99px; background: var(--ink); color: white; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.35); padding: 0 1rem; font-size: 0.85rem; font-weight: 700; }
+
 .tray { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem 1.5rem; border-radius: 1rem; background: var(--paper); color: var(--ink); padding: 0.9rem 1rem 1rem; box-shadow: 0 1rem 2rem rgb(5 15 30 / 0.18); }
 .tray legend { font-size: 0.85rem; font-weight: 700; }
 .tray legend span { font-weight: 400; color: var(--muted); }
@@ -137,7 +139,7 @@ fieldset { border: 0; min-width: 0; }
 @media (min-width: 1024px) {
   .designer-grid { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 3rem; }
   .designer-view { position: sticky; top: 5.5rem; align-self: start; }
-  .designer-view .room-stage { max-height: max(16rem, calc(100svh - 19rem)); }
+  .designer-view .room-stage { max-height: max(16rem, calc(100svh - 26.5rem)); }
 }
 .field { display: grid; gap: 0.4rem; font-weight: 600; }
 .field input:not([type="range"]), .field select { min-height: 3rem; width: 100%; min-width: 0; border: 1.5px solid var(--line); border-radius: 0.5rem; background: var(--paper); padding: 0 0.75rem; font-weight: 400; }
@@ -162,6 +164,54 @@ fieldset { border: 0; min-width: 0; }
 .gantt span:nth-child(3) { background: var(--brass); }
 .legend { font-size: 0.9rem; color: var(--muted); }
 .fine { font-size: 0.85rem; color: var(--muted); }
+
+/* Style finder. */
+.finder { background: var(--paper); border-block: 1px solid var(--line); }
+.finder-card { margin-top: 1.75rem; border-radius: 1.25rem; background: var(--ink); color: white; padding: clamp(1.25rem, 3vw, 2.25rem); }
+.finder-steps { display: flex; gap: 0.4rem; margin-bottom: 1.5rem; }
+.finder-steps span { height: 0.3rem; flex: 1; border-radius: 9px; background: rgb(255 255 255 / 0.2); transition: background 0.3s; }
+.finder-steps span[data-on] { background: var(--brass); }
+.finder-ask { animation: rise 0.3s ease both; }
+.finder h3 { font-size: clamp(1.4rem, 1.1rem + 1.4vw, 2rem); }
+.finder h3:focus { outline: none; }
+.finder-answers { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 0.75rem; margin-top: 1.25rem; }
+.finder-answers button { min-height: 4.5rem; border: 1.5px solid rgb(255 255 255 / 0.3); border-radius: 0.8rem; background: rgb(255 255 255 / 0.06); color: white; padding: 0.75rem 1rem; font-family: var(--head); font-size: 1.2rem; font-weight: 700; transition: border-color 0.15s, transform 0.15s; }
+.finder-answers button:hover { border-color: var(--brass); transform: translateY(-2px); }
+.finder-back { display: inline-flex; min-height: 2.75rem; align-items: center; gap: 0.4rem; margin-top: 1rem; border: 0; background: none; color: #cbd8e8; text-decoration: underline; text-underline-offset: 0.25em; }
+.finder-result { display: grid; gap: 1.5rem; align-items: center; animation: rise 0.4s ease both; }
+@media (min-width: 900px) { .finder-result { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 3rem; } }
+.finder-result img { width: 100%; aspect-ratio: 4 / 3; object-fit: contain; }
+.finder-result p { margin-top: 0.5rem; color: #cbd8e8; font-size: 1.15rem; }
+.finder-result .finder-note { font-size: 0.95rem; }
+.finder-result .btn:not(.brass) { border-color: rgb(255 255 255 / 0.55); }
+.finder-result .finder-back { margin-top: 0; }
+.finder :focus-visible { outline-color: var(--brass); }
+
+/* Whole flat price. */
+.flat { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem; align-items: start; }
+@media (min-width: 900px) { .flat { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4rem; } }
+.flat .tabs { margin-block: 1.5rem; }
+.flat-rooms { display: grid; }
+.flat-rooms legend { font-weight: 700; margin-bottom: 0.25rem; }
+.flat-rooms label { display: flex; min-height: 3.25rem; align-items: center; gap: 0.75rem; border-bottom: 1px dashed var(--line); cursor: pointer; }
+.flat-rooms input { flex: none; width: 1.15rem; height: 1.15rem; accent-color: var(--blue); }
+.flat-rooms span { flex: 1; min-width: 0; line-height: 1.25; }
+.flat-rooms small { display: block; color: var(--muted); font-size: 0.85rem; }
+.flat-rooms b { white-space: nowrap; }
+
+/* Saved designs. */
+.keep { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.5rem 1rem; }
+.keep p { font-size: 0.95rem; color: var(--muted); }
+.keep a { display: inline-block; padding-block: 0.25rem; font-weight: 700; color: var(--blue); }
+.saved { margin-top: 3.5rem; scroll-margin-top: 6rem; }
+.saved ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); gap: 1.25rem; margin-top: 1.5rem; }
+.saved li { display: flex; flex-direction: column; gap: 0.25rem; border-radius: 1rem; background: var(--paper); padding: 0.75rem; box-shadow: 0 0.75rem 1.75rem rgb(22 50 79 / 0.1); }
+.saved img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 0.6rem; background: var(--ink); }
+.saved h3 { margin-top: 0.5rem; }
+.saved li p { color: var(--muted); line-height: 1.4; }
+.saved li .saved-price { color: var(--ink); font-family: var(--head); font-size: 1.6rem; font-weight: 800; }
+.saved li > div { display: flex; gap: 0.5rem; margin-top: auto; padding-top: 0.5rem; }
+.saved li > div .btn:first-child { flex: 1; }
 
 .gallery { display: grid; gap: 2rem 1.5rem; margin-top: 2rem; }
 @media (min-width: 700px) { .gallery { grid-template-columns: repeat(2, 1fr); } }
@@ -278,7 +328,8 @@ footer a { display: inline-block; padding-block: 0.25rem; }
   .designer-view { display: contents; }
   .designer-view > .tabs { margin-bottom: 0.75rem; }
   .designer-view .room-stage { position: sticky; top: 0; z-index: 10; margin-inline: -1rem; width: auto; border-radius: 0 0 1.25rem 1.25rem; box-shadow: 0 10px 24px rgb(10 25 45 / 0.25); }
-  .designer-view > .tray { margin-block: 0.75rem 1.75rem; }
+  .designer-view > .tray { margin-block: 0.75rem; }
+  .designer-view > .keep { margin-bottom: 1.75rem; }
   html[data-page="main"] footer { padding-bottom: 6.5rem; }
   .orderbar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; position: fixed; inset: auto 0 0 0; z-index: 30; padding: 0.6rem 1rem calc(0.6rem + env(safe-area-inset-bottom)); background: var(--paper); border-top: 1px solid var(--line); box-shadow: 0 -8px 24px rgb(10 25 45 / 0.14); }
   .orderbar p { display: grid; margin: 0; min-width: 0; line-height: 1.25; }
