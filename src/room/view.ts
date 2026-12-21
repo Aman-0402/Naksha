@@ -65,7 +65,8 @@ export function makeStudio(host: HTMLElement, preserve = false) {
 
 const REST = 0.66;
 
-export function startView(host: HTMLElement, design: Design, { sway = false, onReady = () => {} } = {}) {
+/** `drop` lets the furniture fall into place at first; after the opening film the room is already furnished. */
+export function startView(host: HTMLElement, design: Design, { sway = false, drop = true, onReady = () => {} } = {}) {
   const studio = makeStudio(host);
   let room = buildRoom(design);
   let shown = design;
@@ -75,9 +76,9 @@ export function startView(host: HTMLElement, design: Design, { sway = false, onR
   let restless = true;
 
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let turn = still ? REST : REST + 0.35;
+  let turn = still || !drop ? REST : REST + 0.35;
   let want = REST;
-  let born = still ? -1e9 : performance.now();
+  let born = -1e9;
   let raf = 0;
   let ready = false;
   let visible = true;
@@ -145,7 +146,7 @@ export function startView(host: HTMLElement, design: Design, { sway = false, onR
   studio.renderer.compileAsync(studio.scene, studio.camera).catch(() => {}).then(() => {
     if (gone) return;
     ready = true;
-    if (!still) born = performance.now();
+    if (drop && !still) born = performance.now();
     wake();
     requestAnimationFrame(() => requestAnimationFrame(onReady));
   });

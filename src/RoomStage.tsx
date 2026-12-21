@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Rotate3d } from "lucide-react";
+import { INTRO_DONE, showsIntro } from "./Intro";
 import { FINISHES, FLOORS, LOOKS, ROOMS, WALLS, type Design, type RoomId } from "./site";
 
 export const photo = (name: string) => `${import.meta.env.BASE_URL}photos/${name}.webp`;
@@ -32,6 +33,8 @@ const can3D = () => typeof WebGL2RenderingContext !== "undefined";
 export function RoomStage({ design, sway = false }: { design: Design; sway?: boolean }) {
   const [live, setLive] = useState(() => can3D() && matchMedia("(min-width: 760px)").matches);
   const [ready, setReady] = useState(false);
+  // While the opening film plays, the 3D waits, so the film does not stutter.
+  const [held, setHeld] = useState(() => showsIntro && document.documentElement.dataset.introDone === undefined);
   const host = useRef<HTMLDivElement>(null);
   const view = useRef<View | null>(null);
   const latest = useRef(design);
@@ -45,12 +48,19 @@ export function RoomStage({ design, sway = false }: { design: Design; sway?: boo
   }, [design.room, design.wall, design.floor, design.finish]);
 
   useEffect(() => {
-    if (!live) return;
+    if (!held) return;
+    const free = () => setHeld(false);
+    addEventListener(INTRO_DONE, free);
+    return () => removeEventListener(INTRO_DONE, free);
+  }, [held]);
+
+  useEffect(() => {
+    if (!live || held) return;
     let gone = false;
     import("./room/view")
       .then(({ startView }) => {
         if (gone || !host.current) return;
-        view.current = startView(host.current, latest.current, { sway, onReady: () => setReady(true) });
+        view.current = startView(host.current, latest.current, { sway, drop: !showsIntro, onReady: () => setReady(true) });
       })
       .catch(() => setLive(false));
     return () => {
@@ -59,7 +69,7 @@ export function RoomStage({ design, sway = false }: { design: Design; sway?: boo
       view.current = null;
       setReady(false);
     };
-  }, [live, sway]);
+  }, [live, sway, held]);
 
   return (
     <div className="room-stage" data-ready={ready || undefined}>

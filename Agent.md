@@ -32,11 +32,15 @@ Sample website for an interior design studio, "Naksha", Bokaro Steel City. An in
 | `src/RoomStage.tsx` | Picture or live 3D |
 | `src/Header.tsx` | Top bar; below 900px the pages sit in a panel behind one button |
 | `src/Home.tsx`, `Designer.tsx`, `Pages.tsx` | Home; designer; gallery, about, contact |
-| `src/Intro.tsx` | The floor plan that draws itself, once per visit |
+| `src/room/film.ts` | Dev only: the opening film (plan drawn, walls rise, rollers paint, furniture drops, lamp on), saved frame by frame into `public/intro.mp4` |
+| `src/Intro.tsx` | Plays the film once per visit; a drawn floor plan if it cannot play; `?intro` replays it. The live 3D waits until it closes |
 
 Each page is its own HTML file (`data-page` picks what to show). After changing a room, a colour or a look, re-render the pictures (see `stills.ts`).
 
+To remake the film: in the dev server call `const f = await mountFilm(720, 2)` from `src/room/film.ts`, save `f.frame(i / 30)` for each frame up to `LENGTH`, then encode with ffmpeg as H.264 (`-crf 26 -x264-params aq-mode=3:aq-strength=1.2 -pix_fmt yuv420p -movflags +faststart -an`, BT.709). Its last frame should match the room on the home page.
+
 ## Progress
 
+- 2026-12-22: new opening: a film of the room being planned, built, painted and furnished in 3D (replaces the line drawing, which now only stands in).
 - 2026-12-21: phone layout: menu button with a full page panel; on the designer the room stays in view and the price and send button sit at the foot; content width 1450px.
 - 2026-12-21: first version: home, designer, gallery, about, contact; 3D living room, bedroom and kitchen.
