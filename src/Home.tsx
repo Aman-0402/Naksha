@@ -1,12 +1,12 @@
 import { useState, type CSSProperties } from "react";
 import { FlatPrice } from "./FlatPrice";
-import { Check, MessageCircle } from "lucide-react";
+import { Check, FileCheck, Hammer, KeyRound, MessageCircle, Ruler } from "lucide-react";
 import { estimate, rupees, whatsappUrl } from "./logic.js";
 import { href } from "./nav";
 import { firstLook, photo, RoomStage } from "./RoomStage";
 import { RoomTabs, Samples } from "./Samples";
 import { StyleFinder } from "./StyleFinder";
-import { LEVELS, PLACE, ROOMS, type Design, type RoomId } from "./site";
+import { LEVELS, PLACE, REAL, ROOMS, type Design, type RoomId } from "./site";
 
 function Hero() {
   // Each room starts from its first ready look, so the picture and the choices agree.
@@ -30,6 +30,60 @@ function Hero() {
           <a className="hero-more" href={link}>Price this room</a>
         </div>
       </div>
+    </section>
+  );
+}
+
+const PROOF = [
+  [Ruler, "Measured at home", "We visit, measure and listen before we draw anything."],
+  [Hammer, "Made in our workshop", "Cut and finished indoors, so your home stays clean."],
+  [FileCheck, "One fixed price", "Written down before work starts."],
+  [KeyRound, "Handed over clean", "We fit, wipe down and walk through with you."],
+] as const;
+
+function Proof() {
+  return (
+    <section className="proof" aria-label="How we work">
+      <ul className="wrap">
+        {PROOF.map(([Icon, title, text]) => (
+          <li key={title}>
+            <Icon size={26} aria-hidden />
+            <h2>{title}</h2>
+            <p>{text}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/** The first stand-in photo of a room, if there is one. */
+export const realOf = (room: RoomId) => REAL.find((r) => r.room === room);
+
+/** A grid of real rooms: one large picture and smaller ones around it. */
+export function RealRooms({ limit = 5 }: { limit?: number }) {
+  if (!REAL.length) return null;
+  return (
+    <section className="wrap section">
+      <div className="head">
+        <div>
+          <h2>Rooms like these, built in a workshop</h2>
+          <p>Photos of real rooms, for ideas. Open any room in the designer to change its colours and price it.</p>
+        </div>
+      </div>
+      <ul className="bento">
+        {REAL.slice(0, limit).map((r, i) => (
+          <li key={r.file} data-big={i === 0 || undefined}>
+            <img src={photo(r.file)} alt={`${r.title}, photo`} width={1200} height={900} loading="lazy" />
+            <div>
+              <h3>{r.title}</h3>
+              <p>{r.note}</p>
+              <a href={href(`design/?room=${r.room}`)}>Design this room</a>
+            </div>
+          </li>
+        ))}
+      </ul>
+      <p className="fine">Stand-in photos. They do not show this studio's own work.</p>
     </section>
   );
 }
@@ -65,7 +119,16 @@ function Rooms() {
       <ul className="rooms">
         {ROOMS.map((r) => (
           <li key={r.id}>
-            <img src={photo(`${r.id}-2`)} alt={`${r.name} design, 3D picture`} width={1200} height={900} loading="lazy" />
+            <div className="room-pic">
+              {realOf(r.id) ? (
+                <>
+                  <img src={photo(realOf(r.id)!.file)} alt={`${r.name}, photo`} width={1200} height={900} loading="lazy" />
+                  <img className="inset" src={photo(`${r.id}-2`)} alt={`${r.name} design, 3D picture`} width={1200} height={900} loading="lazy" />
+                </>
+              ) : (
+                <img src={photo(`${r.id}-2`)} alt={`${r.name} design, 3D picture`} width={1200} height={900} loading="lazy" />
+              )}
+            </div>
             <h3>{r.name}</h3>
             <p>{r.about}</p>
             <p className="from">About {rupees(estimate({ area: r.area, rate: LEVELS[0].rate, factor: r.factor, extras: [] }).total)} for {r.area} sq ft</p>
@@ -138,6 +201,8 @@ export function Home() {
   return (
     <>
       <Hero />
+      <Proof />
+      <RealRooms />
       <BeforeAfter />
       <StyleFinder />
       <Rooms />

@@ -1,10 +1,10 @@
 import { useState, type FormEvent } from "react";
 import { Clock, MapPin, Phone, Send } from "lucide-react";
-import { Band, Steps } from "./Home";
+import { Band, realOf, Steps } from "./Home";
 import { openState, visitMessage, whatsappUrl } from "./logic.js";
 import { href } from "./nav";
 import { photo, roomName } from "./RoomStage";
-import { FINISHES, FLOORS, LOOKS, PLACE, ROOMS, WALLS, type RoomId } from "./site";
+import { FINISHES, FLOORS, LOOKS, PLACE, REAL, ROOMS, WALLS, type RoomId } from "./site";
 
 const nameOf = (list: readonly { id: string; name: string }[], id: string) => list.find((x) => x.id === id)!.name;
 
@@ -18,13 +18,32 @@ export function Gallery() {
     <>
       <section className="wrap section">
         <h1>Ready looks</h1>
-        <p className="lead">Open any one in the designer and make it yours. These are 3D pictures, not photos of past work.</p>
+        <p className="lead">Open any one in the designer and make it yours. The 3D pictures are ready looks; the photos are rooms for ideas.</p>
         <div className="tabs" role="group" aria-label="Show">
           <button type="button" aria-pressed={room === "all"} onClick={() => setRoom("all")}>All rooms</button>
           {ROOMS.map((r) => (
             <button key={r.id} type="button" aria-pressed={room === r.id} onClick={() => setRoom(r.id)}>{r.name}</button>
           ))}
         </div>
+        {REAL.some((r) => room === "all" || r.room === room) && (
+          <>
+            <h2 className="gallery-head">Photos for ideas</h2>
+            <ul className="bento photos">
+              {REAL.filter((r) => room === "all" || r.room === room).slice(0, room === "all" ? 5 : 6).map((r, i) => (
+                <li key={r.file} data-big={(i === 0 && room === "all") || undefined}>
+                  <img src={photo(r.file)} alt={`${r.title}, photo`} width={1024} height={768} loading={i < 2 ? "eager" : "lazy"} />
+                  <div>
+                    <h3>{r.title}</h3>
+                    <p>{r.note}</p>
+                    <a href={href(`design/?room=${r.room}`)}>Design this room</a>
+                  </div>
+                </li>
+              ))}
+            </ul>
+            <p className="fine">Stand-in photos. They do not show this studio's own work.</p>
+            <h2 className="gallery-head">Ready looks in 3D</h2>
+          </>
+        )}
         <ul className="gallery">
           {looks.map((l, i) => (
             <li key={l.file}>
@@ -63,7 +82,11 @@ export function About() {
           <h1>Rooms planned on paper, built in our workshop</h1>
           <p className="lead">Naksha means the plan of a house. We are a sample interior studio: we measure, draw, build and fit, and you deal with one team from the first visit to the last wipe down.</p>
         </div>
-        <img src={photo("bedroom-4")} alt="Bedroom design, 3D picture" width={1200} height={900} />
+        {realOf("living") ? (
+          <img className="photo" src={photo(realOf("living")!.file)} alt="A living room, photo" width={1024} height={768} />
+        ) : (
+          <img src={photo("bedroom-4")} alt="Bedroom design, 3D picture" width={1200} height={900} />
+        )}
       </section>
       <section className="rates">
         <div className="wrap section">

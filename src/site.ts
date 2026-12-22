@@ -91,3 +91,16 @@ export const LOOKS: (Design & { name: string; mood: Mood })[] = [
   { room: "kitchen", wall: "sage", floor: "walnut", finish: "linen", name: "Family linen", mood: "calm" },
   { room: "kitchen", wall: "indigo", floor: "oak", finish: "rust", name: "Spice and indigo", mood: "bold" },
 ];
+
+/**
+ * Stand-in photos for "Rooms like these". Public domain or CC0 pictures of real rooms (credits in PHOTOS.md).
+ * They do not show this studio's work. A real business replaces them with its own.
+ */
+export const REAL: { file: string; room: RoomId; title: string; note: string }[] = [
+  { file: "real-living-1", room: "living", title: "Open living and dining", note: "Soft whites, a low rug and plenty of daylight." },
+  { file: "real-kitchen-1", room: "kitchen", title: "Island kitchen", note: "White cabinets, a slate floor and a long counter." },
+  { file: "real-living-2", room: "living", title: "Living with a book wall", note: "Open shelves and blue accents on a calm base." },
+  { file: "real-kitchen-2", room: "kitchen", title: "Wood and white U kitchen", note: "A compact work triangle with warm wood doors." },
+  { file: "real-living-3", room: "living", title: "Light corner", note: "A plain wall, one chair and a tall shelf." },
+  { file: "real-kitchen-3", room: "kitchen", title: "Minimal kitchen", note: "Handleless doors and a clear counter." },
+];
