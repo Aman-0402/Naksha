@@ -13,3 +13,4 @@ Two kinds of pictures:
 | real-kitchen-2.webp | CC0 | https://www.rawpixel.com/image/5912749/image-public-domain-kitchen-interior |
 | real-living-3.webp | CC0 | https://www.rawpixel.com/image/3301618/free-photo-image-bookcase-living-room-furniture |
 | real-kitchen-3.webp | CC0 | https://www.rawpixel.com/image/6042749/photo-image-public-domain-minimal-house |
+| real-bedroom-1.webp | CC0 | https://commons.wikimedia.org/wiki/File:Bekah_Russom_2017-04-02_(Unsplash).jpg |

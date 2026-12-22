@@ -99,6 +99,7 @@ export const LOOKS: (Design & { name: string; mood: Mood })[] = [
 export const REAL: { file: string; room: RoomId; title: string; note: string }[] = [
   { file: "real-living-1", room: "living", title: "Open living and dining", note: "Soft whites, a low rug and plenty of daylight." },
   { file: "real-kitchen-1", room: "kitchen", title: "Island kitchen", note: "White cabinets, a slate floor and a long counter." },
+  { file: "real-bedroom-1", room: "bedroom", title: "Bedroom with a wooden headboard", note: "Walnut headboard against a painted plank wall." },
   { file: "real-living-2", room: "living", title: "Living with a book wall", note: "Open shelves and blue accents on a calm base." },
   { file: "real-kitchen-2", room: "kitchen", title: "Wood and white U kitchen", note: "A compact work triangle with warm wood doors." },
   { file: "real-living-3", room: "living", title: "Light corner", note: "A plain wall, one chair and a tall shelf." },
