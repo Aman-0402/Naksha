@@ -34,15 +34,13 @@ Sample website for an interior design studio, "Naksha", Bokaro Steel City. An in
 | `src/Home.tsx`, `Designer.tsx`, `Pages.tsx` | Home; designer; gallery, about, contact |
 | `src/StyleFinder.tsx`, `FlatPrice.tsx` | On Home: four questions to a ready look; rough price of a 1, 2 or 3 BHK |
 | `src/Saved.tsx` | Up to three saved designs on the designer, kept in `localStorage` |
-| `src/room/film.ts` | Dev only: the opening film (plan drawn, walls rise, rollers paint, furniture drops, lamp on), saved frame by frame into `public/intro.mp4` |
-| `src/Intro.tsx` | Plays the film once per visit; a drawn floor plan if it cannot play; `?intro` replays it. The live 3D waits until it closes |
+| `src/Intro.tsx` | Opening screen, once per visit (`?intro` replays it, skipped with reduced motion): a small isometric room drawn live in SVG from a time value, planned, built, painted and furnished in 5 s, with four words and a progress line. Nothing is downloaded. The live 3D waits until it closes |
 
 Each page is its own HTML file (`data-page` picks what to show). After changing a room, a colour or a look, re-render the pictures (see `stills.ts`).
 
-To remake the film: in the dev server call `const f = await mountFilm(720, 2)` from `src/room/film.ts`, save `f.frame(i / 30)` for each frame up to `LENGTH`, then encode with ffmpeg as H.264 (`-crf 26 -x264-params aq-mode=3:aq-strength=1.2 -pix_fmt yuv420p -movflags +faststart -an`, BT.709). Its last frame should match the room on the home page.
-
 ## Progress
 
+- 2026-12-22: new opening animation: a room drawn live in SVG (plan, floor, walls, paint, furniture, lamp) replaces the video, so it starts at once and nothing is downloaded.
 - 2026-12-22: added a day and evening light switch on the 3D room, a style finder, a whole-flat price and saved designs to compare.
 - 2026-12-22: new opening: a film of the room being planned, built, painted and furnished in 3D (replaces the line drawing, which now only stands in).
 - 2026-12-21: phone layout: menu button with a full page panel; on the designer the room stays in view and the price and send button sit at the foot; content width 1450px.

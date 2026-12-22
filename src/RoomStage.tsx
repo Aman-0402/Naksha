@@ -39,7 +39,7 @@ export function RoomStage({ design, sway = false, snap }: { design: Design; sway
   const dusk = useRef(evening);
   dusk.current = evening;
   const [ready, setReady] = useState(false);
-  // While the opening film plays, the 3D waits, so the film does not stutter.
+  // While the opening animation plays, the 3D waits, so it does not stutter.
   const [held, setHeld] = useState(() => showsIntro && document.documentElement.dataset.introDone === undefined);
   const host = useRef<HTMLDivElement>(null);
   const view = useRef<View | null>(null);

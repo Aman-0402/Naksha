@@ -97,7 +97,7 @@ function dress(group: Group, k: number) {
   });
 }
 
-/** `drop` lets the furniture fall into place at first; after the opening film the room is already furnished. */
+/** `drop` lets the furniture fall into place at first; after the opening animation the room is already furnished. */
 export function startView(host: HTMLElement, design: Design, { sway = false, drop = true, evening = false, onReady = () => {} } = {}) {
   const studio = makeStudio(host);
   let room = buildRoom(design);
