@@ -40,6 +40,7 @@ Each page is its own HTML file (`data-page` picks what to show). After changing 
 
 ## Progress
 
+- 2026-12-22: `recover.ts` (a build plugin) adds `recover.js` to every page: if a script or stylesheet of the site 404s after a deploy (old cached HTML), the page reloads once by itself instead of staying blank.
 - 2026-12-22: redesign: bigger type, pill buttons, a facts strip, a photo grid of real rooms on Home and Gallery, room cards led by a photo with the 3D look as an inset.
 - 2026-12-22: new opening animation: a room drawn live in SVG (plan, floor, walls, paint, furniture, lamp) replaces the video, so it starts at once and nothing is downloaded.
 - 2026-12-22: added a day and evening light switch on the 3D room, a style finder, a whole-flat price and saved designs to compare.
