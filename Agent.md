@@ -48,3 +48,7 @@ Each page is its own HTML file (`data-page` picks what to show). After changing 
 - 2026-12-22: new opening: a film of the room being planned, built, painted and furnished in 3D (replaces the line drawing, which now only stands in).
 - 2026-12-21: phone layout: menu button with a full page panel; on the designer the room stays in view and the price and send button sit at the foot; content width 1450px.
 - 2026-12-21: first version: home, designer, gallery, about, contact; 3D living room, bedroom and kitchen.
+
+## Copyright header
+
+Every source file starts with the copyright notice from LICENSE (`/*! ... */` in ts, tsx, js, mjs and css; an HTML comment in html). Put the same notice at the top of every new file and never remove it. Keep `LICENSE`, the README section and the package.json author and license fields.
