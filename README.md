@@ -4,6 +4,8 @@ A sample website for a home interiors studio. The business is invented and the p
 
 **Live:** https://aman-0402.github.io/Naksha/
 
+**Want a site like this?** Pick the features and send them on WhatsApp: https://aman-0402.github.io/freelancer/work/naksha/start/
+
 ## Pages
 
 - **Home:** restyle a room in 3D and see it at night, compare the bare room with the finished one, find your style in four questions, price a whole 1, 2 or 3 BHK flat.
