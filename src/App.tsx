@@ -47,6 +47,7 @@ export default function App() {
           </nav>
           <p>Sample website by <a href={whatsappUrl(DEVELOPER.phone, `I want a website like ${PLACE.name}.`)} target="_blank" rel="noreferrer">{DEVELOPER.name}</a></p>
         </div>
+        <div className="wrap foot-domain"><p>On a real site you buy your own domain, in your own name and with your own ID, for the years you choose. The domain, its renewals and any legal matter about it are yours, not ours.</p></div>
       </footer>
 
       {/* The designer has its own price bar there. */}

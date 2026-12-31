@@ -257,6 +257,8 @@ fieldset { border: 0; min-width: 0; }
 
 footer { background: #0f2438; color: #cbd8e8; padding-block: 2.5rem; font-size: 0.95rem; }
 footer .wrap { display: grid; gap: 1.5rem; }
+footer .wrap.foot-domain { display: block; margin-top: 1.5rem; }
+footer .wrap.foot-domain > p { max-width: 42rem; margin: 0; justify-self: start; }
 @media (min-width: 800px) { footer .wrap { grid-template-columns: repeat(3, 1fr); } footer .wrap > p { justify-self: end; } }
 footer .brand { color: white; }
 footer nav { display: flex; flex-wrap: wrap; align-content: start; gap: 0.25rem 1.25rem; }
